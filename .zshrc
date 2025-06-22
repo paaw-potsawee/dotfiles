@@ -1,0 +1,44 @@
+# Oh My Zsh setup
+export ZSH="$HOME/.oh-my-zsh"
+ZSH_THEME="refined"  # Or change to "agnoster", "bira", etc.
+
+# Essential plugins
+plugins=(git)
+
+source $ZSH/oh-my-zsh.sh
+
+# Enable auto-suggestions
+source ~/.zsh/zsh-autosuggestions/zsh-autosuggestions.zsh
+
+# Enable syntax highlighting
+source ~/.zsh/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+
+# History
+HISTSIZE=1000
+HISTFILE=~/.zsh_history
+SAVEHIST=$HISTSIZE
+HISTDUP=erase
+setopt  appendhistory
+setopt sharehistory
+setopt hist_ignore_space
+setopt hist_ignore_all_dups
+setopt hist_save_no_dups
+setopt hist_ignore_dups
+setopt hist_find_no_dups
+
+# Better completion
+autoload -Uz compinit && compinit
+autoload -Uz promptinit && promptinit
+
+# Keybindings
+bindkey -e
+
+export PATH=$PATH:/usr/local/go/bin
+
+# pnpm
+export PNPM_HOME="/home/potsawee/.local/share/pnpm"
+case ":$PATH:" in
+  *":$PNPM_HOME:"*) ;;
+  *) export PATH="$PNPM_HOME:$PATH" ;;
+esac
+# pnpm end
