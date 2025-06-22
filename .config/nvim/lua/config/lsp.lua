@@ -11,7 +11,7 @@ local on_attach = function(_, bufnr)
 	end, { desc = "show diagnostics" })
 end
 
--- TypeScript & JavaScript via ts_ls
+-- TypeScript & JavaScript via tsserver
 lspconfig.ts_ls.setup({
 	capabilities = capabilities,
 	filetypes = {
@@ -27,50 +27,64 @@ lspconfig.ts_ls.setup({
 	on_attach = on_attach,
 })
 
-lspconfig.svelte.setup({
+-- Python
+lspconfig.pyright.setup({
+	cmd = { "pyright-langserver", "--stdio" },
 	capabilities = capabilities,
 	on_attach = on_attach,
-	filetypes = {
-		"svelte",
-	},
 })
 
--- Add Lua LSP to the list
-local servers = {
-	"pyright",
-	"gopls",
-	"clangd",
-	"jsonls",
-	"html",
-	"cssls",
-	"bashls",
-	"lua_ls",
-	"svelte",
-}
+-- Go
+lspconfig.gopls.setup({
+	capabilities = capabilities,
+	on_attach = on_attach,
+})
 
--- Setup all servers
-for _, lsp in ipairs(servers) do
-	local config = {
-		capabilities = capabilities,
-		on_attach = on_attach,
-	}
+-- C/C++
+lspconfig.clangd.setup({
+	capabilities = capabilities,
+	on_attach = on_attach,
+})
 
-	-- Special config for Lua
-	if lsp == "lua_ls" then
-		config.settings = {
-			Lua = {
-				runtime = { version = "LuaJIT" },
-				diagnostics = {
-					globals = { "vim" }, -- prevent 'vim' undefined warning
-				},
-				workspace = {
-					library = vim.api.nvim_get_runtime_file("", true),
-					checkThirdParty = false,
-				},
-				telemetry = { enable = false },
+-- JSON
+lspconfig.jsonls.setup({
+	capabilities = capabilities,
+	on_attach = on_attach,
+})
+
+-- HTML
+lspconfig.html.setup({
+	capabilities = capabilities,
+	on_attach = on_attach,
+})
+
+-- CSS
+lspconfig.cssls.setup({
+	capabilities = capabilities,
+	on_attach = on_attach,
+})
+
+-- Bash
+lspconfig.bashls.setup({
+	capabilities = capabilities,
+	on_attach = on_attach,
+})
+
+-- Lua
+lspconfig.lua_ls.setup({
+	capabilities = capabilities,
+	on_attach = on_attach,
+	settings = {
+		Lua = {
+			runtime = { version = "LuaJIT" },
+			diagnostics = {
+				globals = { "vim" },
 			},
-		}
-	end
-
-	lspconfig[lsp].setup(config)
-end
+			workspace = {
+				library = vim.api.nvim_get_runtime_file("", true),
+				checkThirdParty = false,
+			},
+			telemetry = { enable = false },
+		},
+	},
+})
