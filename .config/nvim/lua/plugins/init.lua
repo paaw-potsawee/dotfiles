@@ -43,4 +43,7 @@ return {
 			{ "nvim-telescope/telescope-fzf-native.nvim", build = "make" },
 		},
 	},
+
+	-- import
+	{ import = "plugins.yazi" },
 }

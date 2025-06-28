@@ -1,11 +1,14 @@
 -- Telescope Configuration
 require("telescope").setup({
+	defaults = {
+		wrap_results = true,
+	},
 	pickers = {
 		find_files = {
 			theme = "ivy", -- Use the ivy theme for file search
 			previewer = false, -- Disable preview for file search (faster navigation)
-			hidden = true,
-			no_ignore = true,
+			hidden = false,
+			no_ignore = false,
 		},
 		live_grep = {
 			theme = "ivy", -- Use the ivy theme for live grep
@@ -21,7 +24,13 @@ require("telescope").setup({
 			ignore_current_buffer = true, -- Don't show current buffer in list
 			previewer = false, -- Disable preview for buffers (faster navigation)
 		},
-		-- Add more picker-specific configurations as needed
+		git_status = {
+			theme = "ivy",
+			layout_config = {
+				height = 0.99,
+				preview_width = 0.6,
+			},
+		},
 	},
 	extensions = {
 		fzf = {
@@ -93,4 +102,18 @@ end, { desc = "Search in nvim config" })
 -- Search recent files
 keymap("n", "<leader>fr", require("telescope.builtin").oldfiles, {
 	desc = "Search recently opened files",
+})
+
+-- ### git keymap ---
+keymap("n", "<leader>gs", require("telescope.builtin").git_status, {
+	desc = "Git status",
+})
+keymap("n", "<leader>gb", require("telescope.builtin").git_branches, {
+	desc = "Git branches",
+})
+keymap("n", "<leader>gc", require("telescope.builtin").git_commits, {
+	desc = "Git commits (project-wide)",
+})
+keymap("n", "<leader>gC", require("telescope.builtin").git_bcommits, {
+	desc = "Git commits (current file)",
 })

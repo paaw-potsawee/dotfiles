@@ -23,3 +23,5 @@ vim.o.breakindent = true
 vim.o.undofile = true
 vim.o.ignorecase = true
 vim.o.smartcase = true
+
+vim.cmd("autocmd User TelescopePreviewerLoaded setlocal wrap")
