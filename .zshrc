@@ -34,6 +34,7 @@ autoload -Uz promptinit && promptinit
 bindkey -e
 
 export PATH=$PATH:/usr/local/go/bin
+export PATH="$HOME/.cargo/bin:$PATH"
 
 # pnpm
 export PNPM_HOME="/home/potsawee/.local/share/pnpm"

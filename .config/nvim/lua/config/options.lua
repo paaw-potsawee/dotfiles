@@ -15,12 +15,11 @@ vim.opt.cursorline = true
 vim.opt.termguicolors = true
 
 vim.o.number = true -- enable line number
-vim.o.mouse = ''
+vim.o.mouse = "a"
 vim.schedule(function()
-	vim.o.clipboard = 'unnamedplus'
+	vim.o.clipboard = "unnamedplus"
 end)
 vim.o.breakindent = true
 vim.o.undofile = true
 vim.o.ignorecase = true
 vim.o.smartcase = true
-
