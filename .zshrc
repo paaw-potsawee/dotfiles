@@ -37,7 +37,7 @@ export PATH=$PATH:/usr/local/go/bin
 export PATH="$HOME/.cargo/bin:$PATH"
 
 # change editory for yazi
-export EDITOR=nvim
+export EDITOR=/usr/local/bin/nvim
 
 # pnpm
 export PNPM_HOME="/home/potsawee/.local/share/pnpm"
