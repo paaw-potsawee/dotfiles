@@ -10,14 +10,6 @@ return {
 			"saadparwaiz1/cmp_luasnip",
 		},
 	},
-	{
-		"nvim-treesitter/nvim-treesitter",
-		build = ":TSUpdate",
-		opts = {
-			ensure_installed = { "lua", "javascript", "typescript", "svelte" },
-			highlight = { enable = true },
-		},
-	},
 	{ "stevearc/conform.nvim" },
 
 	-- Lightweight theme, choose below
@@ -46,4 +38,5 @@ return {
 
 	-- import
 	{ import = "plugins.yazi" },
+	{ import = "plugins.treesitter" },
 }
