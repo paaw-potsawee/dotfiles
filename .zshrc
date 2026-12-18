@@ -35,17 +35,20 @@ bindkey -e
 
 export PATH=$PATH:/usr/local/go/bin
 export PATH="$HOME/.cargo/bin:$PATH"
+export PATH=$PATH:$(go env GOPATH)/bin
+export PATH="$PATH:$HOME/.dotnet/tools"
 
 # change editory for yazi
-export EDITOR=/usr/local/bin/nvim
-
-# pnpm
-export PNPM_HOME="/home/potsawee/.local/share/pnpm"
+# Neovim is installed user-locally (see README) and must shadow apt's /usr/bin/nvim (0.9.5,
+# too old for current plugins). Prepend ~/.local/bin here too, not just via ~/.local/bin/env
+# sourced below, and alias nvim explicitly: a long-running shell may have hashed the old
+# /usr/bin/nvim path (fix in such a shell: `hash -r`).
 case ":$PATH:" in
-  *":$PNPM_HOME:"*) ;;
-  *) export PATH="$PNPM_HOME:$PATH" ;;
+	*":$HOME/.local/bin:"*) ;;
+	*) export PATH="$HOME/.local/bin:$PATH" ;;
 esac
-# pnpm end
+alias nvim="$HOME/.local/bin/nvim"
+export EDITOR="$HOME/.local/bin/nvim"
 
 # config for yazi
 function y() {
@@ -56,3 +59,26 @@ function y() {
 	fi
 	rm -f -- "$tmp"
 }
+
+# fnm https://github.com/Schniz/fnm.git
+command -v fnm >/dev/null && eval "$(fnm env --use-on-cd --shell zsh)"
+
+# custom local command and config
+mkdc () {
+	mkdir -p "$1" && cd "$1"
+}
+
+[ -s "$HOME/.local/bin/env" ] && . "$HOME/.local/bin/env"
+
+# bun completions
+[ -s "/home/potsawee/.bun/_bun" ] && source "/home/potsawee/.bun/_bun"
+
+# bun
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
+
+# antigravity
+alias agy='/mnt/c/Users/potsawee/AppData/Local/Programs/Antigravity\ IDE/bin/antigravity-ide'
+
+# Vite+ bin (https://viteplus.dev)
+[ -s "$HOME/.config/vite-plus/env" ] && . "$HOME/.config/vite-plus/env"
