@@ -2,11 +2,13 @@
 
 These are my personal dotfiles for shell and Neovim. This document lists all CLI tools and plugins used, with links and install tips, for easy reinstallation or migration to a new machine.
 
+- **Dotfiles manager**: [GNU Stow](https://www.gnu.org/software/stow/) — the whole repo is one package: `cd ~/dotfiles && stow .`
+
 ## Table of Contents
 
 - [Shell Environment: Zsh](#shell-environment-zsh)
 - [CLI Tools](#cli-tools)
-- [Neovim Plugins and Tools](#neovim-plugins-and-tools)
+- [Neovim Setup](#neovim-setup)
 - [Other Tools & Themes](#other-tools--themes)
 - [Installation](#installation)
 - [References](#references)
@@ -15,8 +17,8 @@ These are my personal dotfiles for shell and Neovim. This document lists all CLI
 
 ## Shell Environment: Zsh
 
-- **Oh My Zsh**  
-  - Framework for managing Zsh config.  
+- **Oh My Zsh**
+  - Framework for managing Zsh config.
   - Plugins: `git`
   - Theme: `refined` (changeable)
   - Custom plugins:
@@ -26,75 +28,65 @@ These are my personal dotfiles for shell and Neovim. This document lists all CLI
 - **Path customizations** (see `.zshrc`):
   - Go: `/usr/local/go/bin`
   - Rust: `$HOME/.cargo/bin`
-  - pnpm: `$HOME/.local/share/pnpm`
-- **Editor**: Neovim (`nvim`)
+  - Neovim: `$HOME/.local/bin` (prepended via `~/.local/bin/env`, shadows apt's `/usr/bin/nvim`)
+- **Editor**: Neovim (`$HOME/.local/bin/nvim`, see Neovim Setup below)
 - **File Manager Integration**: [yazi](https://github.com/sxyazi/yazi) (CLI & Neovim, see below)
-
-### .zshrc Excerpt
-
-```sh
-plugins=(git)
-source $ZSH/oh-my-zsh.sh
-source ~/.zsh/zsh-autosuggestions/zsh-autosuggestions.zsh
-source ~/.zsh/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
-export PATH="$HOME/.cargo/bin:$PATH"
-export EDITOR=/usr/local/bin/nvim
-```
 
 ## CLI Tools
 
 - **git** – version control
+- **stow** – dotfiles symlink manager (`stow .`)
 - **yazi** – terminal file manager
 - **pnpm** – fast JS package manager
 - **go** – Go language support
 - **cargo** – Rust package manager
-- **nvim** – Neovim text editor
+- **nvim** – Neovim text editor (latest stable, installed user-locally — see below)
+- **tree-sitter CLI** – required by nvim-treesitter's `main` branch to build parsers
+- **ripgrep** – required for Telescope `live_grep`
+- **make + a C compiler** – required to build `telescope-fzf-native` and treesitter parsers
 
-LSP/formatter servers (installed for Neovim, but also usable from CLI):
+> This Neovim setup intentionally has **no LSP, no completion engine, and no formatter** — no language servers or formatters need to be installed for it.
 
-- `typescript-language-server`
-- `pyright`
-- `gopls`
-- `clangd`
-- `jsonls`
-- `html-lsp` (html)
-- `css-lsp` (css)
-- `bash-language-server`
-- `lua-language-server`
-- `prettier`
-- `black`
-- `gofmt`
-- `clang-format`
-- `stylua`
+## Neovim Setup
 
-## Neovim Plugins and Tools
+Based on [kickstart-modular.nvim](https://github.com/dam9000/kickstart-modular.nvim), adapted to keep **[lazy.nvim](https://github.com/folke/lazy.nvim)** as the plugin manager (upstream now uses built-in `vim.pack`). It is deliberately lightweight: theme + searching + syntax highlighting only.
 
-Managed using [`lazy.nvim`](https://github.com/folke/lazy.nvim).
+Layout (mirrors kickstart-modular):
 
-### Core Plugins (see `.config/nvim/lua/plugins/init.lua`)
+```
+.config/nvim/
+├── init.lua                  # requires options / keymaps / config.lazy / autocmds
+└── lua/
+    ├── options.lua           # editor options (leader = Space)
+    ├── keymaps.lua           # window/tab/split maps, diagnostic config
+    ├── autocmds.lua          # trim trailing whitespace, highlight-on-yank
+    ├── plugins.lua           # plugin load order
+    ├── config/lazy.lua       # lazy.nvim bootstrap
+    └── kickstart/plugins/
+        ├── tokyonight.lua    # theme (+ custom tabline, orange hint / red error)
+        ├── which-key.lua     # keymap hints
+        ├── telescope.lua     # fuzzy search (ivy theme, <leader>f* maps, git pickers)
+        ├── treesitter.lua    # syntax highlighting (main branch API, auto-install parsers)
+        └── yazi.lua          # Yazi integration (<leader>cf / <leader>cc)
+```
 
-- `williamboman/mason.nvim` (LSP/DAP installer)
-- `williamboman/mason-lspconfig.nvim`
-- `neovim/nvim-lspconfig`
-- `hrsh7th/nvim-cmp` (completion)
-- `L3MON4D3/LuaSnip` (snippets)
-- `saadparwaiz1/cmp_luasnip`
-- `stevearc/conform.nvim` (formatter)
-- `folke/tokyonight.nvim` (theme)
-- `folke/which-key.nvim`
-- `nvim-telescope/telescope.nvim`
-- `nvim-telescope/telescope-fzf-native.nvim`
-- `nvim-treesitter/nvim-treesitter`
-- `mikavilpas/yazi.nvim` (Yazi file manager integration)
-- `folke/snacks.nvim` (dependency of yazi.nvim)
+### Plugins
 
-### Notable Config Snippets
+Managed using `lazy.nvim` (versions pinned in `lazy-lock.json`):
 
-- Keymappings, custom telescope commands, and Treesitter languages are set in the corresponding `.config/nvim/lua/config/*.lua` files.
+- `folke/tokyonight.nvim` – theme (night style)
+- `folke/which-key.nvim` – keymap hints
+- `nvim-telescope/telescope.nvim` + `telescope-fzf-native.nvim` – fuzzy finding/searching
+- `nvim-treesitter/nvim-treesitter` – syntax highlighting
+- `mikavilpas/yazi.nvim` (+ `folke/snacks.nvim` dependency) – Yazi file-manager integration
+
+Explicitly **not** used: LSP servers (`nvim-lspconfig`/`mason`), completion (`nvim-cmp`/`blink.cmp`), formatters (`conform.nvim`), file trees, git signs.
+
+Keybindings: `<leader>ff` find files, `<leader>fg` live grep, `<leader>fb` buffers, `<leader>fs` word under cursor, `<leader>gs/gb/gc` git pickers, `<leader>cf` Yazi at current file, `<leader>cc` Yazi in cwd, `ss/sv` splits, `sh/sk/sj/sl` and `<C-hjkl>` window focus, `<leader>tn/tq` tabs.
 
 ## Other Tools & Themes
 
-- **Everforest Medium flavor for Yazi**:  
+- **Everforest Medium flavor for Yazi**:
   - Theme: [everforest-medium.yazi](https://github.com/Chromium-3-Oxide/everforest-medium)
   - Install: `ya pack -a Chromium-3-Oxide/everforest-medium`
 
@@ -113,37 +105,42 @@ sh -c "$(curl -fsSL https://raw.github.com/ohmyzsh/ohmyzsh/master/tools/install.
 git clone https://github.com/zsh-users/zsh-autosuggestions ~/.zsh/zsh-autosuggestions
 git clone https://github.com/zsh-users/zsh-syntax-highlighting ~/.zsh/zsh-syntax-highlighting
 
-# Neovim
-sudo apt install neovim
+# Dotfiles (GNU Stow, then deploy)
+sudo apt install stow
+git clone https://github.com/paaw-potsawee/dotfiles.git ~/dotfiles
+cd ~/dotfiles && stow .
 
-# Lazy.nvim (auto-installed via config)
-# See .config/nvim/lua/config/lazy.lua
+# Neovim (latest stable, user-local — apt's neovim is too old for this config)
+mkdir -p ~/.local/share/nvim-stable ~/.local/bin
+curl -fsSL -o /tmp/nvim.tar.gz https://github.com/neovim/neovim/releases/download/stable/nvim-linux-x86_64.tar.gz
+tar -xzf /tmp/nvim.tar.gz -C ~/.local/share/nvim-stable --strip-components=1
+ln -sf ~/.local/share/nvim-stable/bin/nvim ~/.local/bin/nvim
+# ~/.zshrc sets EDITOR="$HOME/.local/bin/nvim" and ~/.local/bin/env prepends ~/.local/bin to PATH
+
+# tree-sitter CLI (required by nvim-treesitter main branch)
+curl -fsSL -o /tmp/tree-sitter.gz https://github.com/tree-sitter/tree-sitter/releases/latest/download/tree-sitter-linux-x64.gz
+gunzip -f /tmp/tree-sitter.gz && install -m 0755 /tmp/tree-sitter ~/.local/bin/tree-sitter
+
+# Telescope / treesitter build tools
+sudo apt install ripgrep fd make gcc
+
+# Lazy.nvim (auto-installed on first launch via lua/config/lazy.lua)
+nvim --headless "+Lazy sync" +qa
 
 # Yazi (file manager)
 cargo install --locked yazi-fm
 
 # pnpm
 curl -fsSL https://get.pnpm.io/install.sh | sh -
-
-# Language servers (example for npm-based ones)
-npm i -g typescript-language-server pyright bash-language-server vscode-langservers-extracted
-
-# Formatters
-npm i -g prettier
-pip install black
-cargo install stylua
-go install golang.org/x/tools/cmd/gofmt@latest
-sudo apt install clang-format
 ```
 
 > For more plugin install steps, see each plugin’s GitHub page or check your Neovim config.
 
 ## References
 
-- [Neovim Plugins](https://github.com/paaw-potsawee/dotfiles/tree/main/.config/nvim/lua/plugins)
+- [Neovim Plugins](https://github.com/paaw-potsawee/dotfiles/tree/main/.config/nvim/lua/kickstart/plugins)
 - [Zsh Config](https://github.com/paaw-potsawee/dotfiles/blob/main/.zshrc)
 - [Yazi Config](https://github.com/paaw-potsawee/dotfiles/tree/main/.config/yazi)
 - [Code Search (see full repo)](https://github.com/paaw-potsawee/dotfiles/search)
 
 ---
-

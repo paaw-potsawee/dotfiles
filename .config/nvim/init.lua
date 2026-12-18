@@ -1,11 +1,15 @@
-vim.g.mapleader = " " -- set <Leader> to Space
+-- Based on kickstart-modular.nvim (https://github.com/dam9000/kickstart-modular.nvim),
+-- adapted to lazy.nvim instead of vim.pack, and stripped of LSP / completion / formatting.
+-- Kept: tokyonight theme, Telescope search, treesitter, which-key, Yazi.
 
-require("config.lazy")
-require("config.options")
-require("config.lsp")
-require("config.cmp")
-require("config.format")
-require("config.telescope")
-require("config.theme")
-require("config.keymaps")
-require("config.autocmds")
+-- [[ Setting options ]]
+require('options')
+
+-- [[ Basic Keymaps ]]
+require('keymaps')
+
+-- [[ Set up lazy.nvim and install plugins ]]
+require('config.lazy')
+
+-- [[ Basic Autocommands ]]
+require('autocmds')
