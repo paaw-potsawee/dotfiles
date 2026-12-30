@@ -108,6 +108,8 @@ git clone https://github.com/zsh-users/zsh-syntax-highlighting ~/.zsh/zsh-syntax
 # Dotfiles (GNU Stow, then deploy)
 sudo apt install stow
 git clone https://github.com/paaw-potsawee/dotfiles.git ~/dotfiles
+# Oh My Zsh installer creates a default ~/.zshrc, which Stow refuses to overwrite — back it up first
+[ -f ~/.zshrc ] && mv ~/.zshrc ~/.zshrc.bak
 cd ~/dotfiles && stow .
 
 # Neovim (latest stable, user-local — apt's neovim is too old for this config)
@@ -121,14 +123,15 @@ ln -sf ~/.local/share/nvim-stable/bin/nvim ~/.local/bin/nvim
 curl -fsSL -o /tmp/tree-sitter.gz https://github.com/tree-sitter/tree-sitter/releases/latest/download/tree-sitter-linux-x64.gz
 gunzip -f /tmp/tree-sitter.gz && install -m 0755 /tmp/tree-sitter ~/.local/bin/tree-sitter
 
-# Telescope / treesitter build tools
-sudo apt install ripgrep fd make gcc
+# Telescope / treesitter build tools (Ubuntu/Debian: fd package is fd-find, binary is fdfind)
+sudo apt install ripgrep fd-find make gcc
+ln -sf /usr/bin/fdfind ~/.local/bin/fd
 
 # Lazy.nvim (auto-installed on first launch via lua/config/lazy.lua)
 nvim --headless "+Lazy sync" +qa
 
-# Yazi (file manager)
-cargo install --locked yazi-fm
+# Yazi (file manager) — repo config targets Yazi 26.x; fetcher schema changed in 26.x (25.x rejects it)
+cargo install --locked yazi-fm yazi-cli
 
 # pnpm
 curl -fsSL https://get.pnpm.io/install.sh | sh -
